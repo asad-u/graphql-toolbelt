@@ -1,0 +1,100 @@
+# GraphQL::Toolbelt
+
+> Turn curated `.graphql` operation files in Ruby and Rails apps into schema-validated, strictly typed AI tools for MCP, `ruby_llm`, Anthropic, and OpenAI.
+
+- Repo: https://github.com/asad-u/graphql-toolbelt
+- RubyGems: https://rubygems.org/gems/graphql-toolbelt
+- Hard dependency: `graphql >= 2.0, < 3.0` (Ruby >= 3.2)
+- Soft/optional adapters: `mcp` (official Ruby MCP SDK), `ruby_llm`, `rails >= 7.1`, `rspec`
+
+## Quick Setup (Rails)
+
+```bash
+# 1. Add to Gemfile: gem "graphql-toolbelt"
+bundle exec rails generate graphql_toolbelt:install
+bundle exec rails generate graphql_toolbelt:skill   # installs bundled Agent SKILL.md into .agents/skills/
+```
+
+## Configuration (`config/initializers/graphql_toolbelt.rb`)
+
+Always pass `config.schema` as a String (or Proc) inside Rails initializers to avoid Zeitwerk autoload warnings:
+
+```ruby
+GraphQL::Toolbelt.configure do |config|
+  config.schema = "MyAppSchema"
+  config.tools_path = Rails.root.join("app/graphql/tools")
+  config.allow_mutations = false         # mutations are opt-in only
+  config.allowed_mutations = []          # or allowlist specific operation/tool names
+  config.max_depth = 10
+  config.max_complexity = 200
+  config.max_result_bytes = 100_000
+
+  # Translate existing MCP server_context -> GraphQL execution context:
+  config.mcp_context_adapter = ->(server_context) { { current_resource: server_context[:current_user] } }
+
+  # Enforced at BOTH discovery time (tools/list, ruby_llm_tools, to_anthropic(context:)) AND execution time:
+  config.authorize = ->(tool_def, context) { context[:current_resource].present? }
+
+  # Optional around middleware (audit logging, Current.set, transactions, Sentry):
+  config.around_execute = ->(tool_def, variables, context, &run) { run.call }
+end
+```
+
+## Defining Tools (`.graphql` operations)
+
+Scaffold from the live schema instead of writing by hand:
+
+```bash
+bundle exec rails generate graphql_toolbelt:tool orders
+bundle exec rails generate graphql_toolbelt:tool order --depth=2
+bundle exec rails generate graphql_toolbelt:tool update_order_status --type=mutation
+```
+
+Supported leading `#` comment tags:
+- `# @name custom_name` — override snake_cased tool name
+- `# @title Display Title` — human-friendly title for MCP clients
+- `# @param varName Description` — description injected into compiled JSON Schema for `$varName`
+- `# @meta key value` — repeatable metadata (`tool_def.meta_value(key)`, `tool_def.meta_values(key)`)
+- `# @read_only true|false`, `# @destructive true|false`, `# @idempotent true|false`, `# @open_world true|false`
+
+## Agent Verification Loop (Machine-Readable JSON)
+
+Always run both checks after scaffolding or editing `.graphql` tools:
+
+```bash
+FORMAT=json bundle exec rake graphql_toolbelt:validate
+FORMAT=json bundle exec rake graphql_toolbelt:audit
+```
+
+Fix every validation error and audit warning (sensitive/PII fields, heavy `*Json`/`*Html` blobs, unbounded connections missing `first`/`limit`, dangerous `disablePagination` args, missing descriptions/titles).
+
+## Exporting & Executing Tools
+
+```ruby
+# Existing official MCP::Server (incremental adoption alongside hand-written MCP::Tool classes):
+tools = existing_tools + GraphQL::Toolbelt.mcp_tools(server_context: server_context)
+
+# Built-in Rails Engine (stateless Streamable HTTP POST /mcp):
+# mount GraphQL::Toolbelt::Engine, at: "/mcp"
+
+# In-app RubyLLM agent:
+tools = GraphQL::Toolbelt.ruby_llm_tools(context: { current_resource: current_user })
+
+# Direct Anthropic / OpenAI JSON tool schemas + execution:
+GraphQL::Toolbelt.to_anthropic(context: { current_resource: current_user })
+GraphQL::Toolbelt.to_openai(context: { current_resource: current_user })
+result = GraphQL::Toolbelt.call("get_order", { "id" => "42" }, context: { current_resource: current_user })
+result.to_llm_text(max_bytes: 100_000)
+```
+
+## RSpec Schema-Drift Protection
+
+```ruby
+require "graphql/toolbelt/rspec"
+
+RSpec.describe MyAppSchema do
+  it "keeps all GraphQL::Toolbelt operations valid" do
+    expect(described_class).to have_valid_toolbelt_operations(Rails.root.join("app/graphql/tools"))
+  end
+end
+```
