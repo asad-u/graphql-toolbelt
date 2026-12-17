@@ -1,12 +1,22 @@
 # GraphQL::Toolbelt
 
+[![Gem Version](https://badge.fury.io/rb/graphql-toolbelt.svg)](https://rubygems.org/gems/graphql-toolbelt)
+[![CI](https://github.com/asad-u/graphql-toolbelt/actions/workflows/ci.yml/badge.svg)](https://github.com/asad-u/graphql-toolbelt/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.txt)
+
 Turn curated `.graphql` operation files in your Ruby / Rails app into **schema-validated, strictly typed AI tools** for:
 
-- **MCP servers** (via the official `mcp` Ruby SDK — either drop-in with your existing `MCP::Server` or via the optional mountable Rails Engine)
+- **MCP servers** (via the official `mcp` Ruby SDK — drop into an existing `MCP::Server` or mount the built-in Rails Engine)
 - **In-app AI agents** (via `ruby_llm`)
 - **Direct LLM APIs** (Anthropic Claude & OpenAI tool JSON schemas — zero extra dependencies)
 
-Unlike raw schema auto-mappers, `GraphQL::Toolbelt` treats **committed `.graphql` operations** as your AI capability boundary—giving you exact selection sets (nested objects, Relay connections, fragments), zero circular graph blowups, opt-in mutations, discovery + execution authorization, and CI schema-drift protection in RSpec.
+## Why `GraphQL::Toolbelt`?
+
+| Approach | Selection sets & Relay connections | Auth & dataloaders | Maintenance & CI safety | Targets |
+| :--- | :--- | :--- | :--- | :--- |
+| **Raw schema auto-mapping** | Struggles with nested graphs, cycles, and token bloat | Coarse-grained; risks exposing heavy/internal fields | Silent runtime drift when schema changes | MCP only |
+| **Hand-written MCP tools** | Manual serializers per resource | Re-implements scopes, filters, and pagination | High boilerplate across dozens of tools | MCP only |
+| **`GraphQL::Toolbelt`** | Exact, bounded `.graphql` selection sets (scaffolded in 1 command) | Reuses your existing GraphQL resolvers + `config.authorize` at discovery & execution | `have_valid_toolbelt_operations` catches schema drift in CI | **MCP, `RubyLLM`, Anthropic & OpenAI** |
 
 ## Installation
 
