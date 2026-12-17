@@ -12,6 +12,7 @@ require_relative "toolbelt/schema_compiler"
 require_relative "toolbelt/result"
 require_relative "toolbelt/executor"
 require_relative "toolbelt/operation_generator"
+require_relative "toolbelt/auditor"
 require_relative "toolbelt/adapters/json_schema"
 require_relative "toolbelt/adapters/ruby_llm"
 require_relative "toolbelt/adapters/mcp"
@@ -68,6 +69,10 @@ module GraphQL
 
       def mcp_server(**)
         toolset.mcp_server(**)
+      end
+
+      def audit(**)
+        toolset.audit(**)
       end
     end
   end
