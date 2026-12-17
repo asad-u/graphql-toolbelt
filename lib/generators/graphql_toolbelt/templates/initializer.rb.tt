@@ -1,0 +1,22 @@
+# frozen_string_literal: true
+
+GraphQL::Toolbelt.configure do |config|
+  # String constant avoids Zeitwerk eager-load warnings during Rails boot.
+  config.schema = "<%= schema_class_name %>"
+  config.tools_path = Rails.root.join("app/graphql/tools")
+
+  # Mutations are disabled by default for safety.
+  # Enable globally (`config.allow_mutations = true`) or allowlist specific operations:
+  config.allow_mutations = false
+  config.allowed_mutations = []
+
+  # Optional GraphQL execution & payload guardrails:
+  # config.max_depth = 10
+  # config.max_complexity = 200
+  config.max_result_bytes = 100_000
+
+  # Optional MCP server metadata & authentication (when mounting GraphQL::Toolbelt::Engine):
+  # config.server_name = "<%= schema_class_name.gsub(/Schema\z/, "").downcase %>_mcp"
+  # config.authenticate = ->(request) { request.headers["Authorization"].present? }
+  # config.context_builder = ->(request) { { current_user: Current.user } }
+end

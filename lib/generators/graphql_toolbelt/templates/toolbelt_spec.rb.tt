@@ -1,0 +1,14 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+require "graphql/toolbelt/rspec"
+
+RSpec.describe <%= schema_class_name %> do
+  it "keeps all GraphQL::Toolbelt operations valid against the schema" do
+    expect(described_class).to have_valid_toolbelt_operations(
+      Rails.root.join("app/graphql/tools"),
+      allow_mutations: GraphQL::Toolbelt.configuration.allow_mutations,
+      allowed_mutations: GraphQL::Toolbelt.configuration.allowed_mutations
+    )
+  end
+end
