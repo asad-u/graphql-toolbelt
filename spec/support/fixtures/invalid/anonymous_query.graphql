@@ -1,0 +1,6 @@
+# Anonymous queries should be rejected by validation.
+query {
+  candidates {
+    id
+  }
+}

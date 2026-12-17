@@ -1,0 +1,7 @@
+# References a field that does not exist on CandidateType.
+query BrokenCandidateQuery($id: ID!) {
+  candidate(id: $id) {
+    id
+    nonExistentField
+  }
+}

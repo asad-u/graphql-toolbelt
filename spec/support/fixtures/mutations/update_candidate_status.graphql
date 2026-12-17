@@ -1,0 +1,13 @@
+# Update a candidate's recruiting status (requires admin role).
+# @destructive false
+# @idempotent true
+mutation UpdateCandidateStatus($id: ID!, $status: CandidateStatusEnum!) {
+  updateCandidateStatus(id: $id, status: $status) {
+    candidate {
+      id
+      fullName
+      status
+    }
+    errors
+  }
+}

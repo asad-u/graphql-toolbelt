@@ -1,0 +1,12 @@
+# Fetch a single candidate by ID.
+# @name fetch_candidate_by_id
+# @open_world false
+query GetCandidate($id: ID!) {
+  candidate(id: $id) {
+    id
+    fullName
+    yearsOfExperience
+    status
+    skills
+  }
+}

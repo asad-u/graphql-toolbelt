@@ -1,0 +1,11 @@
+# Search candidates using structured filters and an optional result limit.
+# Returns public profile details only.
+query SearchCandidates($filter: CandidateFilterInput, $limit: Int = 10) {
+  candidates(filter: $filter, limit: $limit) {
+    id
+    fullName
+    yearsOfExperience
+    status
+    skills
+  }
+}
