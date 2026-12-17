@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.0] - 2026-12-17
 
 ### Added
 - Pure-Ruby core for `GraphQL::Toolbelt`: `.graphql` operation `Loader` (with `@name`, `@title`, `@param`, `@meta`, and MCP annotation comment tags), static `Validator`, `SchemaCompiler` (with nested/recursive `InputObject` cycle protection), `Executor`, `Result`, and `Toolset`.
