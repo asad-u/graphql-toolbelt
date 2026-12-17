@@ -88,7 +88,8 @@ module GraphQL
           tool_name: tool_definition.name,
           data: data,
           errors: errors,
-          truncated: truncated
+          truncated: truncated,
+          available_variables: (tool_definition.input_schema["properties"] || {}).keys
         )
       end
 

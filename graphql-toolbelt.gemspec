@@ -25,7 +25,10 @@ Gem::Specification.new do |spec|
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir.chdir(__dir__) do
-    Dir["app/**/*", "config/routes.rb", "lib/**/*", "CHANGELOG.md", "LICENSE.txt", "README.md"]
+    Dir[
+      "app/**/*", "config/routes.rb", "lib/**/*", "skills/**/*",
+      "CHANGELOG.md", "LICENSE.txt", "README.md", "llms.txt"
+    ]
   end
   spec.require_paths = ["lib"]
 

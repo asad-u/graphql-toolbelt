@@ -170,11 +170,27 @@ RSpec.describe MyAppSchema do
 end
 ```
 
-Or run the bundled Rake task in Rails:
+Or run the bundled Rake tasks (supports `FORMAT=json` for coding agents & CI):
 
 ```bash
 bundle exec rake graphql_toolbelt:validate
+FORMAT=json bundle exec rake graphql_toolbelt:validate
+
+bundle exec rake graphql_toolbelt:audit
+FORMAT=json STRICT=true bundle exec rake graphql_toolbelt:audit
 ```
+
+## Built for AI Coding Agents
+
+`graphql-toolbelt` ships ready for Claude Code, Cursor, Antigravity, and Codex:
+
+- **`llms.txt`:** Point any coding agent at this repo so it understands the setup, `.graphql` comment tags, and validation loop immediately.
+- **Bundled Agent Skill (`SKILL.md`):** Install directly into your Rails app so coding agents automatically scaffold tools, strip PII/blob fields, and run the JSON `validate` + `audit` loop until clean:
+  ```bash
+  bundle exec rails generate graphql_toolbelt:skill                # .agents/skills/graphql-toolbelt/SKILL.md
+  bundle exec rails generate graphql_toolbelt:skill --target=claude # .claude/skills/graphql-toolbelt/SKILL.md
+  bundle exec rails generate graphql_toolbelt:skill --target=both
+  ```
 
 ## Development
 

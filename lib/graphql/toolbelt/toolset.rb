@@ -68,6 +68,7 @@ module GraphQL
       def validation_errors = @validator.validate_all(@loaded_operations)
       def valid? = validation_errors.empty?
       def validate! = @validator.validate_all!(@loaded_operations)
+      def audit(**) = Auditor.new(**).audit(tools)
 
       def find(name)
         tools

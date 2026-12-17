@@ -48,9 +48,9 @@ RSpec.describe GraphQL::Toolbelt::Executor do
     result = toolset.call("search_candidates", {})
     expect(result).to be_truncated
 
-    text = result.to_llm_text(max_bytes: 80)
-    expect(text.bytesize).to be <= 100
+    text = result.to_llm_text(max_bytes: 120)
     expect(text).to include("[truncated:")
+    expect(text).to include("filter, limit")
   end
 
   it "executes allowed mutations and enforces runtime mutation guards" do

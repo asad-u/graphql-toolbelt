@@ -7,11 +7,12 @@ module GraphQL
     class Result
       attr_reader :tool_name, :data, :errors
 
-      def initialize(tool_name:, data: nil, errors: [], truncated: false)
+      def initialize(tool_name:, data: nil, errors: [], truncated: false, available_variables: [])
         @tool_name = tool_name.to_s
         @data = data
         @errors = Array(errors)
         @truncated = truncated
+        @available_variables = Array(available_variables).map(&:to_s)
       end
 
       def success?
@@ -42,7 +43,12 @@ module GraphQL
         json = to_json
         return json if max_bytes.nil? || json.bytesize <= max_bytes
 
-        notice = "\n... [truncated: response exceeded #{max_bytes} bytes; refine filters or reduce limit]"
+        hint = if @available_variables.empty?
+                 "refine filters or reduce limit"
+               else
+                 "retry with narrower values for: #{@available_variables.join(', ')}"
+               end
+        notice = "\n... [truncated: response exceeded #{max_bytes} bytes; #{hint}]"
         slice_limit = [max_bytes - notice.bytesize, 0].max
         "#{json.byteslice(0, slice_limit).scrub}#{notice}"
       end
