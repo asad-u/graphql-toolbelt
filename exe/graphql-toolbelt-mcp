@@ -1,0 +1,47 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "optparse"
+require "graphql/toolbelt"
+require "graphql/toolbelt/dev_mcp/server"
+
+options = {
+  require_path: nil,
+  schema: nil,
+  tools_path: nil,
+  rails_root: Dir.pwd
+}
+
+OptionParser.new do |opts|
+  opts.banner = "Usage: graphql-toolbelt-mcp [options]"
+  opts.on("--require PATH", "Ruby file to load (defaults to ./config/environment.rb in Rails)") do |v|
+    options[:require_path] = v
+  end
+  opts.on("--schema CLASS", "GraphQL::Schema class name override") { |v| options[:schema] = v }
+  opts.on("--tools-path DIR", "Directory containing .graphql tool files") { |v| options[:tools_path] = v }
+  opts.on("--rails-root DIR", "Rails application root directory") { |v| options[:rails_root] = v }
+end.parse!
+
+# Redirect stdout to stderr while booting Rails / user code so stray boot logs
+# never corrupt the MCP JSON-RPC stdio stream.
+protocol_stdout = $stdout.dup
+$stdout.reopen($stderr)
+
+begin
+  if options[:require_path]
+    require File.expand_path(options[:require_path])
+  else
+    rails_env = File.expand_path("config/environment.rb", options[:rails_root])
+    require rails_env if File.exist?(rails_env)
+  end
+
+  config = GraphQL::Toolbelt.configuration
+  config.schema = options[:schema] if options[:schema]
+  config.tools_path = options[:tools_path] if options[:tools_path]
+
+  server = GraphQL::Toolbelt::DevMCP::Server.from_configuration(config)
+  server.run_stdio(input: $stdin, output: protocol_stdout)
+rescue StandardError => e
+  warn "graphql-toolbelt-mcp failed to start: #{e.class}: #{e.message}"
+  exit 1
+end
