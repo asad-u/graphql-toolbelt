@@ -29,6 +29,54 @@ jobs:
       - name: Run RSpec
         run: bundle exec rspec
 
+  compatibility:
+    name: GraphQL 2.0 + Rails 7.2
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby 3.3
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          bundler-gemfile: gemfiles/graphql_2_0.gemfile
+
+      - name: Run RSpec against GraphQL 2.0 + Rails 7.2
+        env:
+          BUNDLE_GEMFILE: gemfiles/graphql_2_0.gemfile
+        run: bundle exec rspec
+
+  adapters:
+    name: Real Adapter (${{ matrix.adapter }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - adapter: mcp
+            gemfile: gemfiles/mcp.gemfile
+            spec: spec/integration/mcp_real_spec.rb
+          - adapter: ruby_llm
+            gemfile: gemfiles/ruby_llm.gemfile
+            spec: spec/integration/ruby_llm_real_spec.rb
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby 3.3
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          bundler-gemfile: ${{ matrix.gemfile }}
+
+      - name: Run real ${{ matrix.adapter }} integration spec
+        env:
+          BUNDLE_GEMFILE: ${{ matrix.gemfile }}
+        run: bundle exec rspec ${{ matrix.spec }}
+
   lint:
     name: RuboCop
     runs-on: ubuntu-latest
