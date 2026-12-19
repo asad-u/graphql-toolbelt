@@ -191,6 +191,17 @@ FORMAT=json STRICT=true bundle exec rake graphql_toolbelt:audit
   bundle exec rails generate graphql_toolbelt:skill --target=claude # .claude/skills/graphql-toolbelt/SKILL.md
   bundle exec rails generate graphql_toolbelt:skill --target=both
   ```
+- **Dev-Time Stdio MCP Server (`graphql-toolbelt-mcp`):** Zero-dependency stdio MCP server that lets Claude Code, Cursor, or Antigravity explore your GraphQL schema (`search_schema_fields`, `inspect_schema_type`), scaffold `.graphql` tools (`scaffold_tool`), and run validation + auditing (`validate_and_audit_tools`) without grepping through `app/graphql/`:
+  ```json
+  {
+    "mcpServers": {
+      "graphql-toolbelt": {
+        "command": "bundle",
+        "args": ["exec", "graphql-toolbelt-mcp"]
+      }
+    }
+  }
+  ```
 
 ## Examples
 

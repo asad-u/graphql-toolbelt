@@ -26,10 +26,12 @@ Gem::Specification.new do |spec|
 
   spec.files = Dir.chdir(__dir__) do
     Dir[
-      "app/**/*", "config/routes.rb", "lib/**/*", "skills/**/*",
+      "app/**/*", "config/routes.rb", "exe/**/*", "lib/**/*", "skills/**/*",
       "CHANGELOG.md", "LICENSE.txt", "README.md", "llms.txt"
     ]
   end
+  spec.bindir = "exe"
+  spec.executables = ["graphql-toolbelt-mcp"]
   spec.require_paths = ["lib"]
 
   spec.add_dependency "graphql", ">= 2.0", "< 3.0"

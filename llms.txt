@@ -66,6 +66,8 @@ FORMAT=json bundle exec rake graphql_toolbelt:validate
 FORMAT=json bundle exec rake graphql_toolbelt:audit
 ```
 
+Or run the zero-dependency dev-time stdio MCP server (`bundle exec graphql-toolbelt-mcp`) to call `search_schema_fields`, `inspect_schema_type`, `scaffold_tool`, and `validate_and_audit_tools` directly over MCP.
+
 Fix every validation error and audit warning (sensitive/PII fields, heavy `*Json`/`*Html` blobs, unbounded connections missing `first`/`limit`, dangerous `disablePagination` args, missing descriptions/titles).
 
 ## Exporting & Executing Tools
