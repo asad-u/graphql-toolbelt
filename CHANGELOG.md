@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0] - 2026-12-19
+
+### Added
+- **Dev-Time Stdio MCP Server (`exe/graphql-toolbelt-mcp`):** Zero-dependency stdio MCP server exposing `search_schema_fields`, `inspect_schema_type`, `scaffold_tool`, and `validate_and_audit_tools` for AI coding agents (Claude Code, Cursor, Antigravity, Codex), with stdout-safe Rails booting.
+- **Runnable Examples (`examples/`):** Zero-database pure-Ruby demo (`examples/basic_ruby.rb`) and stdio MCP server example (`examples/mcp_stdio_demo.rb`).
+- **Expanded CI & Automated Releases:** Added Ruby `4.0`, `GraphQL 2.0 + Rails 7.2`, and real `mcp` / `ruby_llm` adapter integration jobs to GitHub Actions, plus a RubyGems Trusted Publishing workflow (`.github/workflows/release.yml`).
+
 ## [0.2.0] - 2026-12-17
 
 ### Added
