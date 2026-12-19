@@ -192,6 +192,14 @@ FORMAT=json STRICT=true bundle exec rake graphql_toolbelt:audit
   bundle exec rails generate graphql_toolbelt:skill --target=both
   ```
 
+## Examples
+
+Try `graphql-toolbelt` in 10 seconds with zero database setup—see [examples/README.md](examples/README.md):
+
+```bash
+bundle exec ruby examples/basic_ruby.rb
+```
+
 ## Development
 
 ```bash
